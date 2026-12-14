@@ -1,21 +1,17 @@
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: ci-cd
+  github-runner:
+    image: myoung34/github-runner:latest
+    container_name: quickbite-restaurant-runner
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-cicd}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123}
-    ports:
-      - "127.0.0.1:5433:5432"
+      REPO_URL: ${REPO_URL:-https://github.com/vipboyhn7/restaurant-service}
+      ACCESS_TOKEN: ${ACCESS_TOKEN}
+      RUNNER_NAME: ${RUNNER_NAME:-quickbite-restaurant-runner-01}
+      RUNNER_WORKDIR: /tmp/runner/work
+      LABELS: ${LABELS:-quickbite-runner,restaurant-service}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-cicd}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      - /var/run/docker.sock:/var/run/docker.sock
+      - runner_work:/tmp/runner/work
 
 volumes:
-  postgres_data:
+  runner_work:
